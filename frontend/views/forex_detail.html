@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forex Chi Tiết - Finance AI Dashboard</title>
+    <link rel="stylesheet" href="/src/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <h1>💱 Phân Tích Forex Chi Tiết</h1>
+                <p class="subtitle">Theo dõi và phân tích các cặp tiền tệ chính</p>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <a href="/" class="nav-tab">📊 Dashboard</a>
+            <a href="/forex" class="nav-tab active">💱 Forex Chi Tiết</a>
+            <a href="/reports" class="nav-tab">📈 Báo Cáo AI</a>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <section class="market-table-section">
+                <h2>💱 Tất cả cặp tiền Forex</h2>
+                <p class="text-secondary">Dữ liệu cập nhật theo thời gian thực từ thị trường</p>
+                <div class="table-container">
+                    <table class="market-table">
+                        <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>Cặp tiền</th>
+                                <th>Giá hiện tại</th>
+                                <th>Thay đổi</th>
+                                <th>% Thay đổi</th>
+                                <th>Cao nhất</th>
+                                <th>Thấp nhất</th>
+                                <th>Biến động</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="forexTableBody">
+                            <tr>
+                                <td colspan="9" class="no-data">Đang tải dữ liệu...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2025 Finance AI Dashboard - Powered by Ollama AI & Python</p>
+        </footer>
+    </div>
+
+    <script>
+        // Load forex data
+        async function loadForexData() {
+            try {
+                const response = await fetch('/api/dashboard/forex');
+                const result = await response.json();
+                
+                if (result.success && result.data.market_data) {
+                    displayForexTable(result.data.market_data);
+                }
+            } catch (error) {
+                console.error('Lỗi load dữ liệu:', error);
+            }
+        }
+
+        function displayForexTable(data) {
+            const tbody = document.getElementById('forexTableBody');
+            
+            if (!data || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="no-data">Chưa có dữ liệu</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.map((item, index) => {
+                const changeClass = parseFloat(item.change_percent) >= 0 ? 'price-positive' : 'price-negative';
+                const changeSign = parseFloat(item.change_percent) >= 0 ? '▲' : '▼';
+                const volatility = calculateVolatility(item);
+                const volClass = getVolatilityClass(volatility);
+
+                return `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><strong>${item.symbol}</strong></td>
+                        <td>${formatPrice(item.current_price)}</td>
+                        <td class="${changeClass}">${changeSign} ${formatPrice(Math.abs(item.change_value))}</td>
+                        <td class="${changeClass}">${formatPercent(item.change_percent)}</td>
+                        <td>${formatPrice(item.high_price)}</td>
+                        <td>${formatPrice(item.low_price)}</td>
+                        <td><span class="volatility-badge ${volClass}">${volatility.toFixed(2)}%</span></td>
+                        <td>${getStatus(item.change_percent)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function formatPrice(price) {
+            return price ? parseFloat(price).toFixed(4) : '--';
+        }
+
+        function formatPercent(percent) {
+            if (!percent) return '--';
+            const num = parseFloat(percent);
+            const sign = num >= 0 ? '+' : '';
+            return `${sign}${num.toFixed(2)}%`;
+        }
+
+        function calculateVolatility(item) {
+            const high = parseFloat(item.high_price) || 0;
+            const low = parseFloat(item.low_price) || 0;
+            const current = parseFloat(item.current_price) || 1;
+            return current ? ((high - low) / current) * 100 : 0;
+        }
+
+        function getVolatilityClass(volatility) {
+            if (volatility < 0.5) return 'volatility-low';
+            if (volatility < 1.5) return 'volatility-medium';
+            return 'volatility-high';
+        }
+
+        function getStatus(changePercent) {
+            const change = parseFloat(changePercent) || 0;
+            if (change > 0.5) return '📈 Tăng mạnh';
+            if (change > 0) return '📊 Tăng nhẹ';
+            if (change < -0.5) return '📉 Giảm mạnh';
+            if (change < 0) return '📊 Giảm nhẹ';
+            return '↔️ Đi ngang';
+        }
+
+        // Auto load
+        document.addEventListener('DOMContentLoaded', loadForexData);
+        setInterval(loadForexData, 60000); // Refresh mỗi 1 phút
+    </script>
+</body>
+</html>

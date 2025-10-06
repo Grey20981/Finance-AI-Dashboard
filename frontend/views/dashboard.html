@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance AI Dashboard - Phân tích thị trường thông minh</title>
+    <link rel="stylesheet" href="/src/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <h1>💹 Finance AI Dashboard</h1>
+                <p class="subtitle">Phân tích thị trường tài chính bằng trí tuệ nhân tạo</p>
+            </div>
+            <div class="header-controls">
+                <button class="btn btn-primary" onclick="runFullUpdate()">
+                    🔄 Cập nhật & Phân tích
+                </button>
+                <div class="last-update">
+                    Cập nhật lần cuối: <span id="lastUpdate">Chưa có</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <a href="/" class="nav-tab active">📊 Dashboard</a>
+            <a href="/forex" class="nav-tab">💱 Forex Chi Tiết</a>
+            <a href="/reports" class="nav-tab">📈 Báo Cáo AI</a>
+        </nav>
+
+        <!-- Loading -->
+        <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+            <div class="spinner"></div>
+            <p>Đang xử lý...</p>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Thống kê tổng quan -->
+            <section class="stats-section">
+                <h2>📈 Tổng quan thị trường</h2>
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-value" id="totalPairs">--</div>
+                        <div class="stat-label">Tổng số cặp tiền</div>
+                    </div>
+                    <div class="stat-card positive">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-value" id="positivePairs">--</div>
+                        <div class="stat-label">Cặp tiền tăng</div>
+                    </div>
+                    <div class="stat-card negative">
+                        <div class="stat-icon">📉</div>
+                        <div class="stat-value" id="negativePairs">--</div>
+                        <div class="stat-label">Cặp tiền giảm</div>
+                    </div>
+                    <div class="stat-card alert">
+                        <div class="stat-icon">⚠️</div>
+                        <div class="stat-value" id="highVolatility">--</div>
+                        <div class="stat-label">Biến động cao</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Cảnh báo AI -->
+            <section class="alerts-section">
+                <h2>🚨 Cảnh báo biến động cao</h2>
+                <div id="alertsContainer" class="alerts-container">
+                    <p class="no-data">Chưa có cảnh báo</p>
+                </div>
+            </section>
+
+            <!-- Top Gainers & Losers -->
+            <section class="top-movers-section">
+                <div class="top-movers-grid">
+                    <div class="top-movers-card">
+                        <h3>🏆 Top Tăng Mạnh</h3>
+                        <div id="topGainers" class="movers-list">
+                            <p class="no-data">Đang tải...</p>
+                        </div>
+                    </div>
+                    <div class="top-movers-card">
+                        <h3>💔 Top Giảm Mạnh</h3>
+                        <div id="topLosers" class="movers-list">
+                            <p class="no-data">Đang tải...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bảng dữ liệu chính -->
+            <section class="market-table-section">
+                <h2>💱 Dữ liệu thị trường Forex</h2>
+                <div class="table-container">
+                    <table class="market-table" id="marketTable">
+                        <thead>
+                            <tr>
+                                <th>Cặp tiền</th>
+                                <th>Giá hiện tại</th>
+                                <th>Thay đổi</th>
+                                <th>% Thay đổi</th>
+                                <th>Cao nhất</th>
+                                <th>Thấp nhất</th>
+                                <th>Biến động</th>
+                                <th>Xu hướng</th>
+                            </tr>
+                        </thead>
+                        <tbody id="marketTableBody">
+                            <tr>
+                                <td colspan="8" class="no-data">Chưa có dữ liệu. Nhấn "Cập nhật & Phân tích" để bắt đầu.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Báo cáo AI -->
+            <section class="ai-report-section">
+                <h2>🤖 Báo cáo AI hôm nay</h2>
+                <div id="aiReportsContainer" class="ai-reports-container">
+                    <p class="no-data">Chưa có báo cáo. Chạy phân tích để xem báo cáo AI.</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2025 Finance AI Dashboard - Powered by Ollama AI & Python</p>
+            <p class="footer-note">Dữ liệu từ Investing.com - Chỉ dùng cho mục đích học tập và nghiên cứu</p>
+        </footer>
+    </div>
+
+    <script src="/src/js/dashboard.js"></script>
+</body>
+</html>

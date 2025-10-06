@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo Cáo AI - Finance AI Dashboard</title>
+    <link rel="stylesheet" href="/src/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <h1>📈 Báo Cáo Phân Tích AI</h1>
+                <p class="subtitle">Phân tích thông minh từ Ollama AI</p>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <a href="/" class="nav-tab">📊 Dashboard</a>
+            <a href="/forex" class="nav-tab">💱 Forex Chi Tiết</a>
+            <a href="/reports" class="nav-tab active">📈 Báo Cáo AI</a>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Báo cáo tổng quan -->
+            <section class="ai-report-section">
+                <h2>🤖 Báo Cáo AI Hôm Nay</h2>
+                <div id="aiReportsContainer" class="ai-reports-container">
+                    <p class="no-data">Đang tải báo cáo...</p>
+                </div>
+            </section>
+
+            <!-- Cảnh báo rủi ro -->
+            <section class="alerts-section">
+                <h2>⚠️ Cảnh Báo Rủi Ro</h2>
+                <div id="riskAlertsContainer" class="alerts-container">
+                    <p class="no-data">Đang tải...</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2025 Finance AI Dashboard - Powered by Ollama AI & Python</p>
+        </footer>
+    </div>
+
+    <script>
+        // Load AI reports
+        async function loadReports() {
+            try {
+                const response = await fetch('/api/dashboard/forex');
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayReports(result.data.reports);
+                    displayAlerts(result.data.alerts);
+                }
+            } catch (error) {
+                console.error('Lỗi load báo cáo:', error);
+            }
+        }
+
+        function displayReports(reports) {
+            const container = document.getElementById('aiReportsContainer');
+            
+            if (!reports || reports.length === 0) {
+                container.innerHTML = '<p class="no-data">Chưa có báo cáo. Nhấn "Cập nhật & Phân tích" ở Dashboard.</p>';
+                return;
+            }
+
+            container.innerHTML = reports.map(report => `
+                <div class="ai-report-card">
+                    <div class="report-header">
+                        <div class="report-title">
+                            ${getTrendIcon(report.trend_direction)} ${report.symbol} - ${report.trend_direction}
+                        </div>
+                        <div class="volatility-badge ${getVolatilityClass(report.volatility_score)}">
+                            ${report.volatility_level}
+                        </div>
+                    </div>
+                    <div class="report-content">
+                        <p><strong>📊 Phân Tích AI:</strong></p>
+                        <p>${report.ai_summary || 'Đang xử lý...'}</p>
+                        
+                        <p style="margin-top: 15px;"><strong>💡 Khuyến Nghị:</strong></p>
+                        <p>${report.ai_recommendation || 'Chưa có khuyến nghị'}</p>
+                        
+                        ${report.key_observations ? `
+                            <p style="margin-top: 15px;"><strong>🔍 Quan Sát:</strong></p>
+                            <p>${report.key_observations}</p>
+                        ` : ''}
+                    </div>
+                    <div class="report-meta">
+                        <div class="meta-item">
+                            <span>🎯 Độ tin cậy:</span>
+                            <strong>${report.trend_confidence}%</strong>
+                        </div>
+                        <div class="meta-item">
+                            <span>📈 Biến động:</span>
+                            <strong>${report.volatility_score}%</strong>
+                        </div>
+                        <div class="meta-item">
+                            <span>⚠️ Rủi ro:</span>
+                            <strong class="${getRiskClass(report.risk_level)}">${report.risk_level}</strong>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayAlerts(alerts) {
+            const container = document.getElementById('riskAlertsContainer');
+            
+            if (!alerts || alerts.length === 0) {
+                container.innerHTML = '<p class="no-data">✅ Không có cảnh báo rủi ro cao</p>';
+                return;
+            }
+
+            container.innerHTML = alerts.map(alert => `
+                <div class="alert-card">
+                    <div class="alert-info">
+                        <h3>🚨 ${alert.symbol}</h3>
+                        <p><strong>Mức độ:</strong> ${alert.volatility_level} - ${alert.risk_level}</p>
+                        <p>${alert.ai_summary || 'Biến động cao được phát hiện'}</p>
+                        <p style="margin-top: 10px;"><strong>Khuyến nghị:</strong> ${alert.ai_recommendation}</p>
+                    </div>
+                    <div class="alert-badge">
+                        ${alert.volatility_score}%
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getTrendIcon(trend) {
+            const icons = {
+                'BULLISH': '📈',
+                'BEARISH': '📉',
+                'SIDEWAYS': '↔️'
+            };
+            return icons[trend] || '📊';
+        }
+
+        function getVolatilityClass(score) {
+            const vol = parseFloat(score) || 0;
+            if (vol < 0.5) return 'volatility-low';
+            if (vol < 1.5) return 'volatility-medium';
+            return 'volatility-high';
+        }
+
+        function getRiskClass(level) {
+            if (level === 'LOW') return 'price-positive';
+            if (level === 'HIGH' || level === 'EXTREME') return 'price-negative';
+            return '';
+        }
+
+        // Auto load
+        document.addEventListener('DOMContentLoaded', loadReports);
+        setInterval(loadReports, 120000); // Refresh mỗi 2 phút
+    </script>
+</body>
+</html>
